@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 한 마디</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --card: #fffdf8;
+    --ink: #2b2620;
+    --muted: #8a7f70;
+    --line: #e6dccb;
+    --accent: #b5562d;
+    --shadow: 0 10px 30px rgba(80, 60, 30, .08);
+  }
+  [data-theme="dark"] {
+    --bg: #1c1a17;
+    --card: #26231f;
+    --ink: #eee6d8;
+    --muted: #a39886;
+    --line: #3a352e;
+    --accent: #e08a5c;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+    transition: background .3s, color .3s;
+  }
+  header {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  h1 {
+    font-family: "Noto Serif KR", serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin: 0;
+    letter-spacing: -.01em;
+  }
+  .icon-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.05rem;
+    display: grid; place-items: center;
+    transition: border-color .2s, background .2s;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
+  .icon-btn:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  main { width: 100%; max-width: 640px; }
+
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .date {
+    text-align: center;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+  .date strong { color: var(--ink); font-weight: 500; display: block; font-size: 1.05rem; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 56px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "“";
+    position: absolute;
+    top: -18px; left: 22px;
+    font-family: "Noto Serif KR", serif;
+    font-size: 8rem;
+    color: var(--accent);
+    opacity: .15;
+    line-height: 1;
+  }
+  .quote {
+    font-family: "Noto Serif KR", serif;
+    font-size: clamp(1.35rem, 4.5vw, 1.8rem);
+    line-height: 1.7;
+    margin: 0 0 24px;
+    word-break: keep-all;
+    min-height: 3.4em;
+  }
+  .author {
+    color: var(--muted);
+    font-size: .98rem;
+    text-align: right;
+  }
+  .author::before { content: "— "; }
+  .fade { animation: fade .45s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--line);
+  }
+  .btn {
+    font: inherit;
+    font-size: .9rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn[hidden] { display: none; }
+
+  section.mine {
+    margin-top: 28px;
+  }
+  section.mine h2 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0 0 4px;
+  }
+  section.mine p.hint { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
+  textarea {
+    width: 100%;
+    min-height: 84px;
+    resize: vertical;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: var(--muted); font-size: .82rem; }
+
+  section.favs { margin-top: 32px; }
+  section.favs h2 { font-size: 1rem; font-weight: 500; margin: 0 0 10px; }
+  .fav-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .fav-list li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start; justify-content: space-between;
+    font-size: .93rem; line-height: 1.55;
+  }
+  .fav-list li span.a { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  .fav-list li button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 2px; }
+  .fav-list li button:hover { color: var(--accent); }
+  .empty { color: var(--muted); font-size: .9rem; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg);
+    padding: 10px 18px; border-radius: 999px;
+    font-size: .9rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer { margin-top: 40px; color: var(--muted); font-size: .8rem; text-align: center; }
+
+  @media (max-width: 480px) {
+    .card { padding: 48px 24px 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>오늘의 한 마디</h1>
+  <button class="icon-btn" id="themeBtn" aria-label="다크 모드 전환" title="테마 전환">🌙</button>
+</header>
+
+<main>
+  <div class="date-nav">
+    <button class="icon-btn" id="prevBtn" aria-label="이전 날">‹</button>
+    <div class="date" id="dateLabel" aria-live="polite"></div>
+    <button class="icon-btn" id="nextBtn" aria-label="다음 날">›</button>
+  </div>
+
+  <article class="card" id="card">
+    <p class="quote" id="quote"></p>
+    <div class="author" id="author"></div>
+    <div class="actions">
+      <button class="btn" id="todayBtn" hidden>오늘로 돌아가기</button>
+      <button class="btn" id="favBtn">☆ 간직하기</button>
+      <button class="btn" id="copyBtn">복사</button>
+      <button class="btn" id="shareBtn">공유</button>
+    </div>
+  </article>
+
+  <section class="mine">
+    <h2>나의 한 마디</h2>
+    <p class="hint">오늘의 문장을 읽고 떠오른 생각을 한 줄로 남겨 보세요. 이 기기에만 저장됩니다.</p>
+    <textarea id="note" maxlength="200" placeholder="오늘 나에게 하고 싶은 말은…"></textarea>
+    <div class="row"><span id="saved">&nbsp;</span><span id="count">0 / 200</span></div>
+  </section>
+
+  <section class="favs">
+    <h2>간직한 문장</h2>
+    <ul class="fav-list" id="favList"></ul>
+  </section>
+</main>
+
+<footer>매일 자정에 새로운 문장으로 바뀝니다.</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const QUOTES = [
+  ["천 리 길도 한 걸음부터.", "속담"],
+  ["시작이 반이다.", "속담"],
+  ["낙숫물이 댓돌을 뚫는다.", "속담"],
+  ["티끌 모아 태산.", "속담"],
+  ["고생 끝에 낙이 온다.", "속담"],
+  ["하늘이 무너져도 솟아날 구멍이 있다.", "속담"],
+  ["배우고 때때로 익히면 또한 기쁘지 아니한가.", "공자, 『논어』"],
+  ["아는 것을 안다고 하고, 모르는 것을 모른다고 하는 것, 그것이 아는 것이다.", "공자, 『논어』"],
+  ["세 사람이 길을 가면 그중에 반드시 나의 스승이 있다.", "공자, 『논어』"],
+  ["지나침은 미치지 못함과 같다.", "공자, 『논어』"],
+  ["너 자신을 알라.", "델포이 신전의 격언"],
+  ["반성하지 않는 삶은 살 가치가 없다.", "소크라테스"],
+  ["우리가 반복적으로 하는 것이 곧 우리 자신이다.", "윌 듀랜트"],
+  ["나는 생각한다, 고로 존재한다.", "르네 데카르트"],
+  ["인간은 생각하는 갈대이다.", "블레즈 파스칼"],
+  ["나를 죽이지 못하는 것은 나를 더 강하게 만든다.", "프리드리히 니체"],
+  ["삶이 그대를 속일지라도 슬퍼하거나 노하지 말라.", "알렉산드르 푸시킨"],
+  ["인생은 가까이서 보면 비극이지만 멀리서 보면 희극이다.", "찰리 채플린"],
+  ["상상력은 지식보다 중요하다.", "알베르트 아인슈타인"],
+  ["인생은 자전거를 타는 것과 같다. 균형을 잡으려면 계속 움직여야 한다.", "알베르트 아인슈타인"],
+  ["행복은 이미 만들어진 것이 아니다. 그것은 당신의 행동에서 나온다.", "달라이 라마"],
+  ["네가 세상에서 보고 싶은 변화가 되어라.", "마하트마 간디에게서 비롯된 말"],
+  ["어둠은 어둠을 몰아낼 수 없다. 오직 빛만이 그렇게 할 수 있다.", "마틴 루서 킹 주니어"],
+  ["모든 일은 이루어지기 전까지는 불가능해 보인다.", "넬슨 만델라"],
+  ["가장 큰 영광은 한 번도 넘어지지 않는 것이 아니라, 넘어질 때마다 일어서는 데 있다.", "올리버 골드스미스"],
+  ["단순함은 궁극의 정교함이다.", "레오나르도 다빈치에게서 비롯된 말"],
+  ["계속 갈망하라, 우직하게 나아가라.", "스티브 잡스 (원문: 『홀 어스 카탈로그』)"],
+  ["나는 실패한 것이 아니다. 잘 되지 않는 방법을 만 가지 찾아냈을 뿐이다.", "토머스 에디슨에게서 비롯된 말"],
+  ["오늘 할 수 있는 일을 내일로 미루지 마라.", "벤저민 프랭클린"],
+  ["준비에 실패하는 것은 실패를 준비하는 것이다.", "벤저민 프랭클린에게서 비롯된 말"],
+  ["죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를.", "윤동주, 「서시」"],
+  ["별 하나에 추억과 별 하나에 사랑과.", "윤동주, 「별 헤는 밤」"],
+  ["자세히 보아야 예쁘다. 오래 보아야 사랑스럽다. 너도 그렇다.", "나태주, 「풀꽃」"],
+  ["흔들리지 않고 피는 꽃이 어디 있으랴.", "도종환, 「흔들리며 피는 꽃」"],
+  ["내가 그의 이름을 불러 주었을 때 그는 나에게로 와서 꽃이 되었다.", "김춘수, 「꽃」"],
+  ["가장 중요한 것은 눈에 보이지 않아.", "생텍쥐페리, 『어린 왕자』"],
+  ["네 장미꽃을 그토록 소중하게 만든 건 네가 장미꽃에 바친 시간이야.", "생텍쥐페리, 『어린 왕자』"],
+  ["새는 알에서 나오려고 투쟁한다. 알은 세계이다.", "헤르만 헤세, 『데미안』"],
+  ["사람은 무엇으로 사는가. 사랑으로 산다.", "레프 톨스토이"],
+  ["내일은 또 내일의 해가 뜬다.", "마거릿 미첼, 『바람과 함께 사라지다』"],
+  ["인간은 파괴될 수는 있어도 패배하지는 않는다.", "어니스트 헤밍웨이, 『노인과 바다』"],
+  ["늦었다고 생각할 때가 가장 빠를 때다.", "격언"],
+  ["오늘은 남은 인생의 첫날이다.", "찰스 디더리치"],
+  ["행복은 습관이다. 그것을 몸에 지녀라.", "엘버트 허버드"],
+  ["물은 낮은 곳으로 흐르지만 결국 바다에 이른다.", "격언"],
+  ["작은 기회로부터 종종 위대한 업적이 시작된다.", "데모스테네스"],
+  ["실패는 성공의 어머니다.", "격언"],
+  ["지금 이 순간을 살아라.", "격언"],
+  ["비 온 뒤에 땅이 굳어진다.", "속담"],
+  ["웃으면 복이 온다.", "속담"]
+];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+const DAY = 86400000;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const keyOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// 날짜마다 고정된 문장: 날짜 문자열을 해시해서 순서를 섞되, 같은 날은 늘 같은 문장
+function indexFor(date) {
+  const s = keyOf(date);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % QUOTES.length;
+}
+
+const today = startOfDay(new Date());
+let current = new Date(today);
+let favs = store.get("tt-favs", []);
+
+function render() {
+  const [text, author] = QUOTES[indexFor(current)];
+  const card = $("card");
+  card.classList.remove("fade"); void card.offsetWidth; card.classList.add("fade");
+  $("quote").textContent = text;
+  $("author").textContent = author;
+
+  const diff = Math.round((current - today) / DAY);
+  const rel = diff === 0 ? "오늘" : diff === -1 ? "어제" : diff === 1 ? "내일" : diff < 0 ? `${-diff}일 전` : `${diff}일 후`;
+  const full = current.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+  $("dateLabel").innerHTML = `<strong>${full}</strong>${rel}`;
+  $("todayBtn").hidden = diff === 0;
+  $("nextBtn").disabled = diff >= 0;
+  $("nextBtn").style.opacity = diff >= 0 ? .35 : 1;
+
+  const isFav = favs.some(f => f.t === text);
+  $("favBtn").textContent = isFav ? "★ 간직함" : "☆ 간직하기";
+  $("favBtn").classList.toggle("on", isFav);
+
+  const note = store.get("tt-note-" + keyOf(current), "");
+  $("note").value = note;
+  $("count").textContent = `${note.length} / 200`;
+  $("saved").innerHTML = "&nbsp;";
+  renderFavs();
+}
+
+function renderFavs() {
+  const ul = $("favList");
+  ul.innerHTML = "";
+  if (!favs.length) { ul.innerHTML = '<li class="empty" style="border-style:dashed">마음에 드는 문장을 ☆ 간직하기로 모아 보세요.</li>'; return; }
+  favs.forEach((f, i) => {
+    const li = document.createElement("li");
+    const body = document.createElement("div");
+    body.textContent = f.t + " ";
+    const a = document.createElement("span"); a.className = "a"; a.textContent = "— " + f.a;
+    body.appendChild(a);
+    const del = document.createElement("button");
+    del.setAttribute("aria-label", "삭제"); del.textContent = "×";
+    del.onclick = () => { favs.splice(i, 1); store.set("tt-favs", favs); render(); };
+    li.append(body, del);
+    ul.appendChild(li);
+  });
+}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+const shareText = () => `${$("quote").textContent}\n— ${$("author").textContent}\n\n오늘의 한 마디`;
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  toast("문장을 복사했어요");
+}
+
+const shift = n => new Date(current.getFullYear(), current.getMonth(), current.getDate() + n);
+$("prevBtn").onclick = () => { current = shift(-1); render(); };
+$("nextBtn").onclick = () => { if (current < today) { current = shift(1); render(); } };
+$("todayBtn").onclick = () => { current = new Date(today); render(); };
+$("copyBtn").onclick = () => copy(shareText());
+$("shareBtn").onclick = async () => {
+  if (navigator.share) { try { await navigator.share({ title: "오늘의 한 마디", text: shareText() }); } catch {} }
+  else copy(shareText());
+};
+$("favBtn").onclick = () => {
+  const t = $("quote").textContent, a = $("author").textContent;
+  const i = favs.findIndex(f => f.t === t);
+  if (i >= 0) { favs.splice(i, 1); toast("간직한 문장에서 뺐어요"); }
+  else { favs.unshift({ t, a }); toast("간직한 문장에 담았어요"); }
+  store.set("tt-favs", favs); render();
+};
+
+let saveTimer;
+$("note").addEventListener("input", e => {
+  const v = e.target.value;
+  $("count").textContent = `${v.length} / 200`;
+  $("saved").textContent = "저장 중…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { store.set("tt-note-" + keyOf(current), v); $("saved").textContent = "저장됨"; }, 400);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowLeft") $("prevBtn").click();
+  if (e.key === "ArrowRight") $("nextBtn").click();
+});
+
+// 테마
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
+}
+applyTheme(store.get("tt-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("themeBtn").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(t); store.set("tt-theme", t);
+};
+
+// 자정이 지나면 자동으로 새 문장
+setInterval(() => {
+  const now = startOfDay(new Date());
+  if (now.getTime() !== today.getTime()) location.reload();
+}, 60000);
+
+render();
+</script>
+</body>
+</html>
